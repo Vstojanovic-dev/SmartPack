@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package smartpack;
+
+service PackingService {
+  rpc GetCategories(EmptyRequest) returns (CategoriesResponse);
+  rpc GetItemsByCategory(CategoryRequest) returns (ItemsResponse);
+  rpc SearchItems(SearchRequest) returns (ItemsResponse);
+  rpc StreamPackingItems(StreamItemsRequest) returns (stream PackingItem);
+}
+
+message EmptyRequest {}
+message CategoriesResponse { repeated string categories = 1; }
+message CategoryRequest { string category = 1; }
+message SearchRequest { string query = 1; }
+message StreamItemsRequest { repeated string categories = 1; }
+message PackingItem {
+  string name = 1;
+  string category = 2;
+}
+message ItemsResponse { repeated PackingItem items = 1; }

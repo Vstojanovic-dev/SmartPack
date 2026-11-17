@@ -1,5 +1,9 @@
 """Streamlit entry point; run from LLM with python -m streamlit run app.py."""
 import os
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 standalone support.
+    import tomli as tomllib
 import sys
 from importlib.util import find_spec
 from datetime import date
@@ -7,7 +11,9 @@ from pathlib import Path
 
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+project_root = str(Path(__file__).resolve().parent.parent)
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
 st.set_page_config(page_title='SmartPack', page_icon='🧳')
 st.title('SmartPack – AI pomočnik za pakiranje')
 st.write('Ustvarite prilagojen seznam stvari za vaše naslednje potovanje s pomočjo umetne inteligence.')
@@ -37,9 +43,16 @@ def setting(name, default=''):
     value = os.environ.get(name)
     if value is None:
         try:
-            value = st.secrets.get(name, default)
+            value = st.secrets.get(name)
         except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
-            value = default
+            value = None
+        if value is None:
+            # Root portal also supports the original standalone credential file.
+            try:
+                with (Path(__file__).resolve().parent / '.streamlit' / 'secrets.toml').open('rb') as secret_file:
+                    value = tomllib.load(secret_file).get(name, default)
+            except (OSError, tomllib.TOMLDecodeError):
+                value = default
     return value.strip() if isinstance(value, str) else default
 
 

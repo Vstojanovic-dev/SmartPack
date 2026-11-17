@@ -1,0 +1,4 @@
+-r Parser/requirements.txt
+-r Open-Data/requirements.txt
+-r LLM/requirements.txt
+-r gRPC/requirements.txt
